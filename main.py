@@ -1,60 +1,137 @@
 # Урок 1. Мій перший асистент у консолі
 import random
+import time
+from datetime import datetime
 
 NAME = "Ємець"
-STYLE = "дружній"
+DELAY = 0.02
 
-GREETINGS = [
-    "Привіт-привіт! Мені приємно!",
-    "Ось і ти! Без розмови було нудно.",
-    "Вітаю! Допомога вже в дорозі.",
-]
-MOTIVATION = [
-    "Кожен експерт колись був новачком. Ти вже на шляху!",
-    "Помилка — це не провал, а підказка. Спробуй ще раз!",
-    "Маленький крок щодня — і за місяць ти не впізнаєш себе.",
-]
+TOPICS = {
+    "exit": ["вихід", "стоп", "бувай"],
+    "help": ["допомога", "help", "що вмієш"],
+    "greeting": ["привіт", "вітаю", "добрий день"],
+    "time": ["котра година", "скільки часу", "час"],
+    "joke": ["жарт", "анекдот", "пожартуй"],
+    "quote": ["цитата", "мудрість", "порада"],
+    "weather": ["погода", "дощ", "сонце"],
+    "movie": ["кіно", "фільм", "серіал"],
+    "food": ["їжа", "страва", "хавка"],
+    "date": ["дата"],
+}
+
+GREETINGS = {
+    "бадьорий": ["Привіт! Починаємо?", "Вітаю! Вперед до справ!"],
+    "спокійний": ["Привіт. Я слухаю.", "Добрий день."],
+    "веселий": ["Хей-хей! Привіт!", "Привіт! Анекдот?"],
+    "сонний": ["Привіт... Хочу спати."],
+    "філософський": ["Привіт. А ти задумувався про життя?"],
+}
+
 JOKES = [
     "Баг — це не помилка, а фішка!",
     "Чому програмісти люблять темну тему? Світло притягує баги!",
+    "Чому комп'ютер пішов до лікаря? Бо підхопив вірус!",
+    "Я не сплю, я просто завантажую оновлення.",
+    "Мій мозок працює як Wi-Fi: іноді сигнал слабкий.",
+    "Чому Python такий спокійний? Бо в нього немає нервів, тільки змінні!"
 ]
-RESPONSE = {
-    "привіт": GREETINGS,
-    "мотив": MOTIVATION,
-    "жарт": JOKES
+
+QUOTES = [
+    "Помилка - це не провал, а підказка.",
+    "Маленький крок щодня - це вже рух уперед.",
+]
+
+WEATHER = ["Сонячно, +22", "Хмарно, +16", "Дощ, +12"]
+
+MOVIE = [
+    "Форсаж",
+    "Людина Павук",
+    "Star Wars",
+]
+
+FOOD = [
+    "Піца",
+    "Бургер",
+    "Суші"
+]
+
+MOOD = random.choice(list(GREETINGS))
+
+def say(text):
+    print(f"{NAME}: ", end="")
+    for ch in text:
+        print(ch, end="", flush=True)
+        time.sleep(DELAY)
+    print()
+
+def analyze(user_text):
+    text = user_text.lower()
+    for topic, words in TOPICS.items():
+        for word in words:
+            if word in text:
+                return topic
+    return "unknown"
+
+def do_greeting():
+    return random.choice(GREETINGS[MOOD])
+
+def do_time():
+    return "Зараз " + datetime.now().strftime("%H:%M")
+
+def do_date():
+    return "Зараз " + datetime.now().strftime("%d.%m.%Y")
+
+def do_joke():
+    if MOOD == "сонний":
+        return "Я не лінивий, я в режимі енергозбереження"
+    elif MOOD == "філософський":
+        return "Якщо програміст пише помилку в коді, то чи є помилка помилкою?"
+    else:
+        return random.choice(JOKES)
+
+def do_quote():
+    return random.choice(QUOTES)
+
+def do_weather():
+    return "Навчальний прогноз: " + random.choice(WEATHER)
+
+def do_movie():
+    return "Рекомендую подивитися: " + random.choice(MOVIE)
+
+def do_food():
+    return "Рекомендую поїсти: " + random.choice(FOOD)
+
+def do_help():
+    return "Вмію: привіт, час, дата, жарт, цитата, погода, кіно, їжа, вихід."
+
+
+
+ACTIONS = {
+    "greeting": do_greeting,
+    "time": do_time,
+    "joke": do_joke,
+    "quote": do_quote,
+    "weather": do_weather,
+    "help": do_help,
+    "movie": do_movie,
+    "food": do_food,
+    "date": do_date,
 }
 
-def get_response(user_text):
-    text = user_text.lower()
-
-
-    if "привіт" in text:
-       return random.choice(RESPONSE["привіт"])
-    if "як справи" in text:
-        return "Працюю без перерв. А в тебе як"
-    if "мотив" in text:
-       return random.choice(RESPONSE["мотив"])
-    if "жарт" in text:
-       return random.choice(RESPONSE["жарт"])
-    return "Цього ще я не вмію, навчи мене!"
-
-
 def main():
-    print(f"{NAME}: Привіт! Я твій {STYLE} помічник.")
-    print("(напиши «вихід», щоб завершити. Якщо щось потребуєш, напиши «допомога»)")
+    say(f"Привіт! Я {NAME}, настрій дня {MOOD}.")
+    say("Напиши <<допомога>>, щоб побачити команди.")
     while True:
-        user_text = input("Ти: ").lower()
-
-        if user_text == "вихід":
-           print(f"{NAME}: Чао-какао")
-           break
-
-        if user_text == "допомога":
-           print(f"{NAME}: Що треба?")
-           continue
-        print(f"{NAME}: {get_response(user_text)}")
+        user_text = input("Ти: ")
+        topic = analyze(user_text)
+        if topic == "exit":
+            say("До зустрічі!")
+            break
+        action = ACTIONS.get(topic)
+        if action:
+            say(action())
+        else:
+            say("Цього я ще не вмію. Напиши <<допомога>>.")
 
 if __name__ == "__main__":
     main()
-
-#Кінець програми
